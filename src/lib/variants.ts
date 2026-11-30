@@ -69,7 +69,28 @@ export const getProductVariants = cache(
     }
 
     if (rows.length === 0) {
-      console.error(`get_arvoculture_storefront_variants: ${slug} için varyant dönmedi.`);
+      /*
+        YAYINDA OLMAYAN ÜRÜN DE BURAYA DÜŞÜYOR; eskiden her biri arıza
+        diye günlüğe yazılıyordu (30.11.2026, canlı hata listesinden
+        ölçüldü). Vercel'in hata listesindeki beş kümenin BEŞİ de
+        yayında olmayan bir adresti: iki taslak ürün
+        (arc_products.status = 'draft'), hiç var olmayan bir slug
+        (sonunda boşluk taşıyan bir adres) ve `/urun/null`. Üçünde de
+        sayfa 404 veriyor — ama hata listesi "varyant dönmedi" diyordu
+        ve dokuz kullanıcı/dokuz olay olarak sayılıyordu.
+
+        Bedeli görünmez ama gerçek: GERÇEK bir varyant arızası
+        (yayındaki bir ürünün satın alma kutusunun kapanması) bu
+        gürültünün içinde ayırt edilemez. Herkesin yok saymayı
+        öğrendiği bir uyarı, hiç olmayan uyarıdan kötüdür.
+
+        Ürün okuması bu çağrıyla AYNI `Promise.all` içinde döndüğü için
+        burada "ürün yayında mı" bilinmiyor. O yüzden karar çağırana
+        geçti: ürün sayfası `notFound()` engelinden SONRA yazıyor
+        (components/urun-sayfasi.tsx), yani yalnızca yayındaki ürün
+        için. Boş sonucun arıza sayılması DEĞİŞMEDİ — `okunamadi`
+        yine true ve satın alma kutusu yine kapanıyor.
+      */
       return { varyantlar: [], okunamadi: true };
     }
 

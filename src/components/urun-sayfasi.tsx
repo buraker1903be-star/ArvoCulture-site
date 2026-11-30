@@ -76,6 +76,19 @@ export async function UrunSayfasi({ params, dil }: { params: Promise<{ konak: st
   if (!product) notFound();
 
   /*
+    VARYANT ARIZASI BURADA BİLDİRİLİYOR, okumanın içinde değil.
+    Yukarıdaki engel geçildiyse ürün YAYINDA; yani boş ya da
+    okunamayan varyant listesi gerçekten arızadır ve satın alma kutusu
+    kapanacak. Eskiden günlük `lib/variants.ts` içindeydi ve yayında
+    OLMAYAN her adres (taslak ürün, bozuk slug, `/urun/null`) de arıza
+    diye yazılıyordu — gerekçesi orada yazılı. Sıra bir test değil
+    yapıdan geliyor: `notFound()` bu satırdan önce dönüyor.
+  */
+  if (varyantSonucu.okunamadi) {
+    console.error(`arc_storefront_variants: yayındaki ${slug} için varyant okunamadı.`);
+  }
+
+  /*
     İNGİLİZCE AD VE AÇIKLAMA BİNDİRİLİYOR. Çevirisi olmayan ürün
     Türkçe adıyla kalıyor: 3.400 ürünün çevirisi kademeli yürüyor ve
     yarım çeviri, boş bir sayfadan iyi (lib/ingilizce-urunler).
