@@ -1,4 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
+import { bakimdaMi, bakimYaniti } from "@/lib/bakim";
 import { SABIT_KONAK } from "@/lib/konak";
 import { konagiTemizle, yolaYaz } from "@/lib/konak-yolu";
 
@@ -40,6 +41,10 @@ import { konagiTemizle, yolaYaz } from "@/lib/konak-yolu";
 */
 
 export function proxy(request: NextRequest) {
+  /* Bakım kipi her şeyden önce: açıkken hiçbir rota çizilmez
+     (gerekçe `lib/bakim.ts`). */
+  if (bakimdaMi()) return bakimYaniti();
+
   /*
     Konak: Vercel özgün adresi `x-forwarded-host`ta taşıyor; `host`
     iç yönlendirmeden sonra dağıtım adresine dönüşebiliyor.
