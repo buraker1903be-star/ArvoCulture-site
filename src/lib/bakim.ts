@@ -1,7 +1,8 @@
 /*
   BAKIM KİPİ: SİTE KAPALI, YALNIZCA GELİŞTİRME SUNUCUSU AÇIK.
 
-  Açmak için dağıtımın ortamına `BAKIM_MODU=1` yazılır (Vercel →
+  Açmak için dağıtımın ortamına `BAKIM_MODU` yazılır (biçimi
+  aşağıda) (Vercel →
   Production ortam değişkeni, ardından yeniden dağıtım). Proxy o
   zaman sayfa, API ve dosya ayırt etmeden HER isteğe 503 ve aşağıdaki
   sade sayfayı döner.
@@ -25,12 +26,32 @@
   mağazaya da hizmet edebilir.
 */
 
+/*
+  `BAKIM_MODU` iki biçim alır:
+  - `1` / `true` / `evet`: dağıtımın hizmet verdiği BÜTÜN adresler kapanır;
+  - adres listesi (`arvoculture.com,ornek.com`): yalnızca o adresler.
+  Liste neden var: aynı üretim dağıtımı `*.shop.arvo-os.com` altındaki
+  başka mağazalara da hizmet ediyor. 11.12.2026'da yalnızca
+  ArvoCulture bakıma alınmak istendi; `1` diğer mağazaları da
+  kapattı.
+
+  Karşılaştırma İSTEĞİN gerçek adresiyle yapılır, `VITRIN_KONAGI`
+  ile değil: o sabitleme tanımlıyken her istek aynı mağazaya
+  çözülür ve liste anlamsızlaşırdı. `www.` öneki düşürülür ki
+  `arvoculture.com` yazmak `www.arvoculture.com`'u da kapatsın.
+*/
+const wwwsuz = (k: string) => k.trim().toLowerCase().replace(/^www\./, "");
+
 export function bakimdaMi(
+  konak: string,
   ortam: { BAKIM_MODU?: string; NODE_ENV?: string } = process.env,
 ): boolean {
   if (ortam.NODE_ENV === "development") return false;
   const deger = (ortam.BAKIM_MODU ?? "").trim().toLowerCase();
-  return deger === "1" || deger === "true" || deger === "evet";
+  if (!deger || deger === "0" || deger === "false" || deger === "hayir") return false;
+  if (deger === "1" || deger === "true" || deger === "evet") return true;
+  const liste = deger.split(",").map(wwwsuz).filter(Boolean);
+  return liste.includes(wwwsuz(konak));
 }
 
 export const BAKIM_SAYFASI = `<!doctype html>

@@ -43,7 +43,10 @@ import { konagiTemizle, yolaYaz } from "@/lib/konak-yolu";
 export function proxy(request: NextRequest) {
   /* Bakım kipi her şeyden önce: açıkken hiçbir rota çizilmez
      (gerekçe `lib/bakim.ts`). */
-  if (bakimdaMi()) return bakimYaniti();
+  const istekKonagi = konagiTemizle(
+    request.headers.get("x-forwarded-host") ?? request.headers.get("host"),
+  );
+  if (bakimdaMi(istekKonagi)) return bakimYaniti();
 
   /*
     Konak: Vercel özgün adresi `x-forwarded-host`ta taşıyor; `host`
